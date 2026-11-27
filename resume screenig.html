@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resume Screening · Automated NLP Candidate Matching</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+/* ============ NEW PROFESSIONAL COLOR PALETTE ============ */
+:root{
+  --primary:#0E4F4A;
+  --primary-dark:#0A3A36;
+  --primary-light:#127A70;
+  --accent:#C89B3C;
+  --accent-dark:#A87F2A;
+  --accent-soft:#FBF4E4;
+  --ink:#1A2C2A;
+  --ink-light:#5A6B68;
+  --ink-lighter:#93A29F;
+  --bg:#FAF9F6;
+  --surface:#FFFFFF;
+  --surface-alt:#F3F1EC;
+  --border:#E5E1D8;
+  --border-light:#EEEAE2;
+  --success:#0E7C66;
+  --danger:#B23B3B;
+  --warn:#C89B3C;
+  --shadow-sm:0 1px 2px rgba(26,44,42,.05);
+  --shadow-md:0 4px 14px rgba(26,44,42,.07);
+  --shadow-lg:0 14px 30px rgba(26,44,42,.10);
+  --transition:all .18s ease;
+}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:'Plus Jakarta Sans',sans-serif;color:var(--ink);letter-spacing:-.02em;line-height:1.2}
+.container{max-width:1180px;margin:0 auto;padding:0 1.5rem}
+.hidden{display:none !important}
+
+/* ============ BACK BUTTON ============ */
+.back-btn{
+  display:inline-flex;align-items:center;gap:.45rem;
+  padding:.55rem 1rem;
+  background:var(--surface);
+  color:var(--ink);
+  border:1.5px solid var(--border);
+  border-radius:100px;
+  font-family:'Inter',sans-serif;font-size:.85rem;font-weight:600;
+  cursor:pointer;transition:var(--transition);
+  box-shadow:var(--shadow-sm);
+  text-decoration:none;
+}
+.back-btn:hover{
+  border-color:var(--primary);
+  color:var(--primary);
+  background:var(--accent-soft);
+  transform:translateX(-2px);
+  box-shadow:var(--shadow-md);
+}
+.back-btn svg{width:16px;height:16px}
+
+/* ============ NAVBAR ============ */
+.navbar{position:sticky;top:0;z-index:1000;background:rgba(250,249,246,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);transition:var(--transition)}
+.navbar.scrolled{box-shadow:var(--shadow-sm);background:rgba(250,249,246,.98)}
+.nav-container{max-width:1180px;margin:0 auto;padding:0 1.5rem;height:72px;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.logo{display:flex;align-items:center;gap:.65rem;text-decoration:none;flex-shrink:0;cursor:pointer}
+.logo-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--primary),var(--primary-light));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 3px 8px rgba(14,79,74,.25)}
+.logo-icon svg{width:20px;height:20px}
+.logo-text{font-family:'Plus Jakarta Sans',sans-serif;font-size:1rem;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.1}
+.logo-text span{display:block;font-size:.58rem;font-weight:600;color:var(--ink-light);letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
+.nav-links{display:flex;gap:2rem;align-items:center}
+.nav-link{color:var(--ink-light);text-decoration:none;font-size:.9rem;font-weight:500;transition:var(--transition);cursor:pointer;background:none;border:none;font-family:inherit}
+.nav-link:hover{color:var(--primary)}
+.nav-actions{display:flex;align-items:center;gap:.6rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.6rem 1.15rem;border-radius:8px;font-size:.9rem;font-weight:600;font-family:'Inter',sans-serif;text-decoration:none;cursor:pointer;border:none;transition:var(--transition);white-space:nowrap}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 2px 6px rgba(14,79,74,.25)}
+.btn-primary:hover{background:var(--primary-dark);transform:translateY(-1px);box-shadow:0 4px 12px rgba(14,79,74,.3)}
+.btn-accent{background:var(--accent);color:#fff;box-shadow:0 2px 6px rgba(200,155,60,.3)}
+.btn-accent:hover{background:var(--accent-dark);transform:translateY(-1px)}
+.btn-secondary{background:transparent;color:var(--ink);border:1.5px solid var(--border)}
+.btn-secondary:hover{border-color:var(--primary);color:var(--primary)}
+.btn-danger{background:#FEF2F2;color:var(--danger);border:1.5px solid #FECACA}
+.btn-danger:hover{background:#FEE2E2}
+.btn-large{padding:.85rem 1.6rem;font-size:.95rem}
+.btn-sm{padding:.45rem .85rem;font-size:.8rem}
+.btn svg{width:16px;height:16px}
+.user-chip{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem .75rem;background:var(--accent-soft);border:1px solid var(--border);border-radius:100px;font-size:.82rem;font-weight:600;color:var(--ink)}
+.user-chip .avatar{width:22px;height:22px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700}
+
+/* ============ PAGES ============ */
+.page{display:none}
+.page.active{display:block}
+
+/* ============ HERO ============ */
+.hero{padding:5rem 0 5.5rem;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-150px;right:-100px;width:500px;height:500px;background:radial-gradient(circle,rgba(200,155,60,.08),transparent 65%);pointer-events:none}
+.hero-container{max-width:1180px;margin:0 auto;padding:0 1.5rem;display:grid;grid-template-columns:1.05fr 1fr;gap:4rem;align-items:center;position:relative;z-index:1}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem .85rem;background:var(--accent-soft);border:1px solid rgba(200,155,60,.25);border-radius:100px;color:var(--accent-dark);font-size:.78rem;font-weight:600;margin-bottom:1.5rem}
+.hero-badge svg{width:14px;height:14px;color:var(--accent-dark)}
+.hero-title{font-size:3.1rem;font-weight:800;line-height:1.08;margin-bottom:1.25rem;letter-spacing:-.03em}
+.hero-title .accent{color:var(--primary);position:relative}
+.hero-title .accent::after{content:'';position:absolute;left:0;right:0;bottom:4px;height:8px;background:var(--accent-soft);z-index:-1;border-radius:4px}
+.hero-subtitle{font-size:1.05rem;color:var(--ink-light);margin-bottom:2rem;max-width:540px}
+.hero-buttons{display:flex;gap:.75rem;margin-bottom:2.5rem;flex-wrap:wrap}
+.hero-metrics{display:flex;gap:2.5rem;padding-top:2rem;border-top:1px solid var(--border)}
+.metric{display:flex;flex-direction:column}
+.metric-num{font-family:'Plus Jakarta Sans',sans-serif;font-size:1.35rem;font-weight:800;color:var(--ink)}
+.metric-label{font-size:.75rem;color:var(--ink-light);font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.dash-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg);overflow:hidden}
+.dash-header{display:flex;justify-content:space-between;align-items:center;padding:.9rem 1.1rem;border-bottom:1px solid var(--border);background:var(--primary);color:#fff}
+.dash-header-left{display:flex;align-items:center;gap:.6rem}
+.dash-dots{display:flex;gap:5px}
+.dash-dots span{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25)}
+.dash-dots span:nth-child(1){background:#EF4444}
+.dash-dots span:nth-child(2){background:#F59E0B}
+.dash-dots span:nth-child(3){background:#10B981}
+.dash-header-title{font-size:.78rem;font-weight:600}
+.dash-header svg{width:15px;height:15px;opacity:.7}
+.dash-body{padding:1rem 1.1rem}
+.dash-row{display:flex;align-items:center;gap:.75rem;padding:.7rem .75rem;border-radius:9px;border:1px solid var(--border);margin-bottom:.55rem;background:var(--surface)}
+.dash-row.top{border-color:var(--accent);background:var(--accent-soft)}
+.dash-avatar{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.75rem;color:#fff;flex-shrink:0}
+.dash-avatar.a1{background:linear-gradient(135deg,var(--primary),var(--primary-light))}
+.dash-avatar.a2{background:linear-gradient(135deg,var(--accent),var(--accent-dark))}
+.dash-avatar.a3{background:linear-gradient(135deg,#4A6B68,#5A6B68)}
+.dash-info{flex:1;min-width:0}
+.dash-name{font-size:.82rem;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash-sub{font-size:.7rem;color:var(--ink-light)}
+.dash-score{padding:.2rem .55rem;border-radius:100px;font-size:.7rem;font-weight:700;white-space:nowrap}
+.dash-score.high{background:rgba(14,124,102,.12);color:#0A5F4F}
+.dash-score.mid{background:rgba(200,155,60,.15);color:#8A6A1F}
+.dash-footer{padding:.75rem 1.1rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:var(--surface-alt)}
+.dash-footer-text{font-size:.72rem;color:var(--ink-light)}
+.dash-footer-badge{display:flex;align-items:center;gap:.35rem;font-size:.72rem;font-weight:600;color:var(--primary)}
+.dash-footer-badge svg{width:13px;height:13px}
+
+/* ============ SECTIONS ============ */
+.section{padding:5rem 0}
+.section-alt{background:var(--surface)}
+.section-header{text-align:center;max-width:640px;margin:0 auto 3rem}
+.section-tag{display:inline-block;padding:.28rem .8rem;background:var(--accent-soft);border:1px solid rgba(200,155,60,.25);border-radius:100px;color:var(--accent-dark);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:1rem}
+.section-title{font-size:2.15rem;font-weight:800;margin-bottom:1rem}
+.section-subtitle{font-size:1rem;color:var(--ink-light)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+.about-content h2{font-size:2.15rem;font-weight:800;margin-bottom:1.15rem}
+.about-content>p{color:var(--ink-light);margin-bottom:1.5rem;font-size:1rem;line-height:1.75}
+.about-points{display:flex;flex-direction:column;gap:.9rem;margin-top:1.5rem}
+.about-point{display:flex;gap:.75rem;align-items:flex-start}
+.about-point-icon{width:22px;height:22px;border-radius:5px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.about-point-icon svg{width:13px;height:13px;color:var(--accent-dark)}
+.about-point-text{font-size:.92rem;color:var(--ink);font-weight:500}
+.about-visual{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.5rem;box-shadow:var(--shadow-md)}
+.about-card-head{display:flex;gap:.75rem;align-items:center;padding-bottom:1.15rem;border-bottom:1px solid var(--border);margin-bottom:.5rem}
+.about-card-icon{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--primary-light));display:flex;align-items:center;justify-content:center;color:#fff}
+.about-card-icon svg{width:20px;height:20px}
+.about-card-title{font-size:.9rem;font-weight:700;color:var(--ink)}
+.about-card-sub{font-size:.72rem;color:var(--ink-light)}
+.skill-match{display:flex;align-items:center;gap:.75rem;padding:.6rem 0;border-bottom:1px solid var(--border-light)}
+.skill-match:last-child{border-bottom:none}
+.skill-name{font-size:.82rem;font-weight:500;min-width:110px;color:var(--ink)}
+.skill-bar{flex:1;height:6px;background:var(--surface-alt);border-radius:3px;overflow:hidden}
+.skill-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:3px}
+.skill-pct{font-size:.78rem;font-weight:700;color:var(--primary);min-width:36px;text-align:right}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem}
+.step{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem 1.1rem;transition:var(--transition)}
+.step:hover{box-shadow:var(--shadow-md);border-color:var(--accent);transform:translateY(-3px)}
+.step-num{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:.9rem;display:flex;align-items:center;justify-content:center;margin-bottom:1rem}
+.step-icon{width:36px;height:36px;border-radius:8px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;margin-bottom:.9rem}
+.step-icon svg{width:18px;height:18px;color:var(--accent-dark)}
+.step-title{font-size:.95rem;font-weight:700;margin-bottom:.4rem;color:var(--ink)}
+.step-desc{font-size:.83rem;color:var(--ink-light);line-height:1.55}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center}
+.contact-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;box-shadow:var(--shadow-md)}
+.contact-row{display:flex;gap:.85rem;align-items:flex-start;padding:.85rem 0;border-bottom:1px solid var(--border-light)}
+.contact-row:last-child{border-bottom:none}
+.contact-icon{width:36px;height:36px;border-radius:8px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.contact-icon svg{width:16px;height:16px;color:var(--accent-dark)}
+.contact-label{font-size:.72rem;color:var(--ink-light);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.contact-value{font-size:.9rem;color:var(--ink);font-weight:500}
+footer{background:var(--primary);color:rgba(255,255,255,.8);padding:2.5rem 0 1.5rem;margin-top:3rem}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2.5rem;margin-bottom:2rem}
+.footer-brand{max-width:300px}
+.footer-logo{display:flex;align-items:center;gap:.6rem;margin-bottom:1rem}
+.footer-logo .logo-icon{background:rgba(255,255,255,.12)}
+.footer-logo .logo-text{color:#fff}
+.footer-logo .logo-text span{color:rgba(255,255,255,.6)}
+.footer-desc{font-size:.83rem;line-height:1.65}
+.footer-desc strong{color:#fff;font-weight:600}
+.footer-col h4{color:#fff;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.9rem;font-weight:700}
+.footer-col ul{list-style:none}
+.footer-col li{margin-bottom:.55rem}
+.footer-col a{color:rgba(255,255,255,.7);text-decoration:none;font-size:.83rem;transition:var(--transition);cursor:pointer}
+.footer-col a:hover{color:#fff}
+.footer-bottom{padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;font-size:.78rem;color:rgba(255,255,255,.55);flex-wrap:wrap;gap:.5rem}
+
+/* ============ AUTH PAGES ============ */
+.auth-wrap{min-height:calc(100vh - 72px);display:grid;grid-template-columns:1fr 1fr}
+.auth-left{background:var(--primary);color:#fff;padding:3rem;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.auth-left::before{content:'';position:absolute;top:-100px;right:-100px;width:300px;height:300px;background:radial-gradient(circle,rgba(200,155,60,.25),transparent 70%);border-radius:50%}
+.auth-hero{position:relative;z-index:1;max-width:420px}
+.auth-hero h1{font-family:'Plus Jakarta Sans',sans-serif;font-size:2.2rem;font-weight:800;letter-spacing:-.025em;line-height:1.15;margin-bottom:1rem;color:#fff}
+.auth-hero p{color:rgba(255,255,255,.78);font-size:.95rem;line-height:1.65}
+.auth-features{margin-top:2rem;display:flex;flex-direction:column;gap:.85rem}
+.auth-feat{display:flex;gap:.75rem;align-items:flex-start;font-size:.88rem;color:rgba(255,255,255,.88)}
+.auth-feat svg{width:16px;height:16px;flex-shrink:0;margin-top:2px;color:var(--accent)}
+.auth-foot{position:relative;z-index:1;font-size:.75rem;color:rgba(255,255,255,.5)}
+.auth-right{display:flex;align-items:center;justify-content:center;padding:2rem;position:relative}
+.auth-back{position:absolute;top:1.5rem;left:1.5rem}
+.auth-card{width:100%;max-width:400px}
+.auth-card h2{font-size:1.85rem;font-weight:800;margin-bottom:.4rem;letter-spacing:-.02em}
+.auth-sub{font-size:.92rem;color:var(--ink-light);margin-bottom:2rem}
+.form-group{margin-bottom:1.1rem}
+.form-label{display:block;font-size:.82rem;font-weight:600;color:var(--ink);margin-bottom:.4rem}
+.input-wrap{position:relative}
+.form-input{width:100%;padding:.7rem .9rem;border:1.5px solid var(--border);border-radius:8px;font-family:'Inter',sans-serif;font-size:.92rem;color:var(--ink);background:var(--surface);transition:var(--transition)}
+.form-input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(14,79,74,.1)}
+.form-input.has-icon{padding-right:2.6rem}
+.pw-toggle{position:absolute;right:.5rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--ink-light);cursor:pointer;padding:.35rem;border-radius:5px;display:flex;align-items:center}
+.pw-toggle:hover{background:var(--surface-alt);color:var(--ink)}
+.pw-toggle svg{width:16px;height:16px}
+.btn-auth{width:100%;padding:.75rem 1rem;background:var(--primary);color:#fff;border:none;border-radius:8px;font-family:'Inter',sans-serif;font-size:.92rem;font-weight:600;cursor:pointer;transition:var(--transition);margin-top:.5rem}
+.btn-auth:hover{background:var(--primary-dark)}
+.btn-auth:disabled{opacity:.6;cursor:not-allowed}
+.alert{padding:.7rem .85rem;border-radius:8px;font-size:.85rem;margin-bottom:1rem;display:none}
+.alert.show{display:block}
+.alert-error{background:#FEF2F2;color:var(--danger);border:1px solid #FECACA}
+.alert-success{background:#F0FDF4;color:#15803D;border:1px solid #BBF7D0}
+.auth-link{text-align:center;font-size:.88rem;color:var(--ink-light);margin-top:1.5rem}
+.auth-link a{color:var(--primary);font-weight:600;text-decoration:none;cursor:pointer}
+.auth-link a:hover{text-decoration:underline}
+
+/* ============ SCREENING DASHBOARD ============ */
+.screening-topbar{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:72px;z-index:40}
+.screening-topbar-inner{max-width:1180px;margin:0 auto;padding:.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.breadcrumb{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:var(--ink-light)}
+.breadcrumb a{color:var(--primary);text-decoration:none;font-weight:600;cursor:pointer}
+.breadcrumb a:hover{text-decoration:underline}
+.breadcrumb svg{width:12px;height:12px;opacity:.5}
+.screening-actions{display:flex;gap:.5rem;align-items:center}
+.page-head{margin-bottom:2rem}
+.page-head h1{font-size:1.85rem;font-weight:800;margin-bottom:.35rem}
+.page-head p{color:var(--ink-light);font-size:.95rem}
+.page-body{padding:2rem 0 4rem}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;box-shadow:var(--shadow-md)}
+.card-head{display:flex;align-items:center;gap:.6rem;margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px solid var(--border-light)}
+.card-num{width:26px;height:26px;border-radius:6px;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.card-title{font-size:1rem;font-weight:700;color:var(--ink)}
+.dropzone{border:2px dashed var(--border);border-radius:10px;padding:2.5rem 1.5rem;text-align:center;cursor:pointer;transition:var(--transition);background:var(--surface-alt)}
+.dropzone:hover{border-color:var(--primary);background:var(--accent-soft)}
+.dropzone.dragover{border-color:var(--primary);background:var(--accent-soft)}
+.dropzone-icon{width:48px;height:48px;margin:0 auto 1rem;border-radius:12px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;border:1px solid rgba(200,155,60,.2)}
+.dropzone-icon svg{width:24px;height:24px;color:var(--accent-dark)}
+.dropzone-text{font-size:.92rem;font-weight:600;color:var(--ink);margin-bottom:.35rem}
+.dropzone-sub{font-size:.8rem;color:var(--ink-light)}
+.browse-btn{display:inline-block;margin-top:.75rem;padding:.45rem 1rem;background:var(--primary);color:#fff;border-radius:6px;font-size:.82rem;font-weight:600;cursor:pointer;transition:var(--transition)}
+.browse-btn:hover{background:var(--primary-dark)}
+.file-list{margin-top:1rem;display:flex;flex-direction:column;gap:.5rem}
+.file-item{display:flex;align-items:center;gap:.7rem;padding:.6rem .8rem;border:1px solid var(--border);border-radius:8px;background:var(--surface-alt)}
+.file-icon{width:32px;height:32px;border-radius:6px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.file-icon svg{width:16px;height:16px;color:var(--accent-dark)}
+.file-info{flex:1;min-width:0}
+.file-name{font-size:.85rem;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-size{font-size:.72rem;color:var(--ink-light)}
+.file-remove{background:none;border:none;color:var(--ink-light);cursor:pointer;padding:.3rem;border-radius:5px;display:flex;align-items:center}
+.file-remove:hover{background:#FEF2F2;color:var(--danger)}
+.file-remove svg{width:14px;height:14px}
+.form-textarea{width:100%;padding:.65rem .85rem;border:1.5px solid var(--border);border-radius:7px;font-family:'Inter',sans-serif;font-size:.9rem;color:var(--ink);background:var(--surface);transition:var(--transition);min-height:220px;resize:vertical;line-height:1.6}
+.form-textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(14,79,74,.1)}
+.form-hint{font-size:.75rem;color:var(--ink-light);margin-top:.35rem}
+.opt{font-weight:400;color:var(--ink-lighter);font-size:.75rem}
+.analyze-bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:.5rem}
+.btn-analyze{padding:.75rem 1.75rem;background:var(--primary);color:#fff;border:none;border-radius:8px;font-family:'Inter',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:.5rem;transition:var(--transition);box-shadow:0 2px 8px rgba(14,79,74,.25)}
+.btn-analyze:hover:not(:disabled){background:var(--primary-dark);transform:translateY(-1px)}
+.btn-analyze:disabled{opacity:.5;cursor:not-allowed}
+.btn-analyze svg{width:16px;height:16px}
+.status-msg{font-size:.85rem;color:var(--ink-light)}
+.status-msg.error{color:var(--danger);font-weight:600}
+.status-msg.success{color:var(--success);font-weight:600}
+.loader{display:none;flex-direction:column;align-items:center;gap:.75rem;padding:2rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin:1.5rem 0}
+.loader.show{display:flex}
+.spinner{width:36px;height:36px;border:3px solid var(--accent-soft);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-text{font-size:.85rem;color:var(--ink-light);font-weight:500}
+.results{margin-top:2rem;display:none}
+.results.show{display:block}
+.results-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.25rem;gap:1rem;flex-wrap:wrap}
+.results-title{font-size:1.35rem;font-weight:800;color:var(--ink);margin-bottom:.25rem}
+.results-sub{font-size:.85rem;color:var(--ink-light)}
+.results-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow-md);overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:900px}
+thead{background:var(--surface-alt);border-bottom:1px solid var(--border)}
+th{text-align:left;padding:.75rem 1rem;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-light);white-space:nowrap}
+td{padding:.85rem 1rem;font-size:.85rem;border-top:1px solid var(--border-light);vertical-align:middle}
+tbody tr:hover{background:var(--surface-alt)}
+
+/* ============ RANKING ENHANCEMENTS ============ */
+.rank-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:38px;height:32px;padding:0 .45rem;
+  border-radius:8px;
+  background:var(--surface-alt);
+  color:var(--ink-light);
+  font-weight:800;font-size:.82rem;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  border:1px solid var(--border);
+}
+.rank-badge.rank-1{
+  background:linear-gradient(135deg,#F5C542,#C89B3C);
+  color:#fff;border-color:#C89B3C;
+  box-shadow:0 2px 6px rgba(200,155,60,.35);
+}
+.rank-badge.rank-2{
+  background:linear-gradient(135deg,#C7CDD3,#9AA3AB);
+  color:#fff;border-color:#9AA3AB;
+  box-shadow:0 2px 6px rgba(154,163,171,.35);
+}
+.rank-badge.rank-3{
+  background:linear-gradient(135deg,#D08A4A,#A8652F);
+  color:#fff;border-color:#A8652F;
+  box-shadow:0 2px 6px rgba(168,101,47,.35);
+}
+
+/* Top-match summary banner */
+.top-match-banner{
+  display:none;align-items:center;gap:.85rem;
+  padding:.9rem 1.15rem;
+  background:var(--accent-soft);
+  border:1px solid rgba(200,155,60,.35);
+  border-radius:10px;margin-bottom:1.25rem;
+  box-shadow:var(--shadow-sm);
+}
+.top-match-banner.show{display:flex}
+.top-match-banner .crown{
+  width:38px;height:38px;border-radius:10px;
+  background:linear-gradient(135deg,#F5C542,#C89B3C);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;flex-shrink:0;
+  box-shadow:0 3px 8px rgba(200,155,60,.35);
+}
+.top-match-banner .crown svg{width:20px;height:20px}
+.top-match-banner .tm-text{flex:1;min-width:0}
+.top-match-banner .tm-label{
+  font-size:.68rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--accent-dark);margin-bottom:1px;
+}
+.top-match-banner .tm-name{
+  font-size:.95rem;font-weight:700;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.top-match-banner .tm-score{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:1.25rem;font-weight:800;color:var(--primary);
+  white-space:nowrap;
+}
+
+/* Sticky rank column so it stays visible on horizontal scroll */
+.table-wrap th:first-child,
+.table-wrap td:first-child{
+  position:sticky;left:0;background:var(--surface);z-index:1;
+}
+.table-wrap thead th:first-child{background:var(--surface-alt);z-index:2}
+tbody tr:hover td:first-child{background:var(--surface-alt)}
+
+.rank-cell{white-space:nowrap;text-align:center}
+.rank-cell .rank-ord{
+  display:block;font-size:.62rem;color:var(--ink-light);
+  font-weight:600;margin-top:3px;text-align:center;
+}
+
+.cand-name{font-weight:600;color:var(--ink)}
+.cand-file{font-size:.75rem;color:var(--ink-light);margin-top:1px}
+.score-pill{display:inline-flex;align-items:center;padding:.2rem .55rem;border-radius:100px;font-size:.75rem;font-weight:700;white-space:nowrap}
+.score-pill.high{background:rgba(14,124,102,.12);color:#0A5F4F}
+.score-pill.mid{background:rgba(200,155,60,.15);color:#8A6A1F}
+.score-pill.low{background:rgba(90,107,104,.12);color:#475569}
+.chips{display:flex;flex-wrap:wrap;gap:.25rem;max-width:220px}
+.chip{padding:.15rem .5rem;background:var(--accent-soft);color:var(--accent-dark);border-radius:100px;font-size:.68rem;font-weight:600}
+.chip.miss{background:#FEF2F2;color:#B91C1C}
+.btn-view{padding:.35rem .7rem;background:var(--surface);border:1.5px solid var(--border);border-radius:6px;font-size:.75rem;font-weight:600;color:var(--ink);cursor:pointer;transition:var(--transition);white-space:nowrap}
+.btn-view:hover{border-color:var(--primary);color:var(--primary)}
+.empty{padding:2rem;text-align:center;color:var(--ink-light);font-size:.85rem}
+.disclaimer{font-size:.75rem;color:var(--ink-lighter);margin-top:.75rem}
+
+/* ============ MODAL ============ */
+.modal-overlay{position:fixed;inset:0;background:rgba(26,44,42,.55);display:none;align-items:center;justify-content:center;padding:1rem;z-index:2000;overflow-y:auto}
+.modal-overlay.show{display:flex}
+.modal{background:var(--surface);border-radius:14px;max-width:680px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 40px rgba(0,0,0,.2)}
+.modal-head{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;position:sticky;top:0;background:var(--surface);z-index:1}
+.modal-title{font-size:1.15rem;font-weight:800;color:var(--ink);margin-bottom:.15rem}
+.modal-sub{font-size:.8rem;color:var(--ink-light)}
+.modal-close{background:none;border:none;color:var(--ink-light);cursor:pointer;padding:.3rem;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:var(--surface-alt);color:var(--ink)}
+.modal-close svg{width:18px;height:18px}
+.modal-body{padding:1.5rem}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem}
+.detail-item{padding:.75rem;background:var(--surface-alt);border:1px solid var(--border);border-radius:8px}
+.detail-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-light);font-weight:700;margin-bottom:.25rem}
+.detail-value{font-size:.9rem;font-weight:600;color:var(--ink);word-break:break-word}
+.section-label{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-light);margin-bottom:.5rem;margin-top:1.25rem}
+.section-label:first-child{margin-top:0}
+.explain-box{background:var(--accent-soft);border:1px solid rgba(200,155,60,.25);border-radius:8px;padding:.85rem;font-size:.82rem;color:var(--ink);line-height:1.6}
+.explain-box strong{color:var(--primary)}
+.extract-box{background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:.85rem;font-size:.78rem;color:var(--ink-light);max-height:180px;overflow-y:auto;white-space:pre-wrap;line-height:1.55}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:960px){
+  .hero-container{grid-template-columns:1fr;gap:2.5rem}
+  .hero-title{font-size:2.4rem}
+  .about-grid,.contact-grid{grid-template-columns:1fr;gap:2rem}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .nav-links{display:none}
+  .auth-wrap{grid-template-columns:1fr}
+  .auth-left{display:none}
+  .grid-2{grid-template-columns:1fr}
+  .detail-grid{grid-template-columns:1fr}
+  .user-chip .name{display:none}
+}
+@media(max-width:560px){
+  .steps{grid-template-columns:1fr}
+  .hero-title{font-size:2rem}
+  .section-title,.about-content h2,.auth-card h2{font-size:1.65rem}
+  .hero-metrics{flex-wrap:wrap;gap:1.25rem}
+  .footer-grid{grid-template-columns:1fr}
+  .page-head h1{font-size:1.5rem}
+  .screening-topbar-inner{padding:.6rem 1rem}
+  .breadcrumb{font-size:.75rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     NAVBAR
+     ============================================================ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a class="logo" onclick="showPage('home');return false;">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 3 3 3-3"/><path d="M12 18v-6"/></svg>
+      </div>
+      <span class="logo-text">RESUME SCREENING<span>NLP Candidate Matching</span></span>
+    </a>
+    <div class="nav-links">
+      <button class="nav-link" onclick="showPage('home')">Home</button>
+      <button class="nav-link" onclick="scrollToSection('about')">About</button>
+      <button class="nav-link" onclick="scrollToSection('how-it-works')">How It Works</button>
+      <button class="nav-link" onclick="scrollToSection('contact')">Contact</button>
+    </div>
+    <div class="nav-actions">
+      <span class="user-chip hidden" id="navUserChip"><div class="avatar" id="navUserInitial">·</div><span class="name" id="navUserName">User</span></span>
+      <button class="btn btn-secondary hidden" id="navLogoutBtn">Logout</button>
+      <button class="btn btn-secondary hidden" id="navLoginBtn" onclick="showPage('login')">Login</button>
+      <button class="btn btn-accent hidden" id="navGetStartedBtn" onclick="showPage('register')">Get Started</button>
+      <button class="btn btn-primary hidden" id="navStartBtn" onclick="showPage('screening')">Start Screening</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================================================
+     PAGE: HOME
+     ============================================================ -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-container">
+      <div>
+        <div class="hero-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+          Automated Resume Screening · NLP
+        </div>
+        <h1 class="hero-title">Rank candidates by <span class="accent">real fit</span>, not guesswork.</h1>
+        <p class="hero-subtitle">Upload multiple resumes, paste a job description, and let our NLP engine extract skills, compute TF-IDF similarity, and rank candidates with transparent, explainable scores.</p>
+        <div class="hero-buttons">
+          <button class="btn btn-primary btn-large" id="heroCta1">Start Screening
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+          <button class="btn btn-secondary btn-large" onclick="scrollToSection('how-it-works')">How It Works</button>
+        </div>
+        <div class="hero-metrics">
+          <div class="metric"><span class="metric-num">TF-IDF</span><span class="metric-label">Cosine Similarity</span></div>
+          <div class="metric"><span class="metric-num">NLP</span><span class="metric-label">Skill Extraction</span></div>
+          <div class="metric"><span class="metric-num">PDF/DOCX</span><span class="metric-label">Multi-Resume</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="dash-card">
+          <div class="dash-header">
+            <div class="dash-header-left"><div class="dash-dots"><span></span><span></span><span></span></div><span class="dash-header-title">Candidate Ranking · Screening Results</span></div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/></svg>
+          </div>
+          <div class="dash-body">
+            <div class="dash-row top"><div class="dash-avatar a1">SC</div><div class="dash-info"><div class="dash-name">Sarah Chen</div><div class="dash-sub">Senior Data Analyst</div></div><span class="dash-score high">92% Match</span></div>
+            <div class="dash-row"><div class="dash-avatar a2">MJ</div><div class="dash-info"><div class="dash-name">Marcus Johnson</div><div class="dash-sub">Data Analyst</div></div><span class="dash-score high">84% Match</span></div>
+            <div class="dash-row"><div class="dash-avatar a3">ER</div><div class="dash-info"><div class="dash-name">Elena Rodriguez</div><div class="dash-sub">Junior Analyst</div></div><span class="dash-score mid">68% Match</span></div>
+          </div>
+          <div class="dash-footer">
+            <span class="dash-footer-text">Ranked by NLP similarity · 3 of 12</span>
+            <span class="dash-footer-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Live analysis</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="section section-alt">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-content">
+          <span class="section-tag">About the platform</span>
+          <h2>Recruitment screening that recruiters can trust</h2>
+          <p>Resume Screening is an NLP-based candidate evaluation platform. Upload resumes, provide a job description, and receive a transparent, explainable ranking based on text similarity, skill matching, and keyword relevance — no black-box scores.</p>
+          <div class="about-points">
+            <div class="about-point"><div class="about-point-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div><span class="about-point-text">Automated text extraction from PDF and DOCX resumes</span></div>
+            <div class="about-point"><div class="about-point-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div><span class="about-point-text">NLP skill extraction and TF-IDF + cosine similarity scoring</span></div>
+            <div class="about-point"><div class="about-point-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div><span class="about-point-text">Transparent weights: 50% text, 35% skills, 15% keywords</span></div>
+            <div class="about-point"><div class="about-point-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div><span class="about-point-text">CSV export and full per-candidate explanations</span></div>
+          </div>
+        </div>
+        <div class="about-visual">
+          <div class="about-card-head">
+            <div class="about-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4"/><path d="M18 12h4"/><path d="M12 18v4"/><path d="M2 12h4"/><circle cx="12" cy="12" r="3"/></svg></div>
+            <div><div class="about-card-title">Match Breakdown</div><div class="about-card-sub">Job: Data Analyst · Skills comparison</div></div>
+          </div>
+          <div class="skill-match"><span class="skill-name">Python</span><div class="skill-bar"><div class="skill-fill" style="width:95%"></div></div><span class="skill-pct">95%</span></div>
+          <div class="skill-match"><span class="skill-name">SQL</span><div class="skill-bar"><div class="skill-fill" style="width:88%"></div></div><span class="skill-pct">88%</span></div>
+          <div class="skill-match"><span class="skill-name">Pandas</span><div class="skill-bar"><div class="skill-fill" style="width:82%"></div></div><span class="skill-pct">82%</span></div>
+          <div class="skill-match"><span class="skill-name">Power BI</span><div class="skill-bar"><div class="skill-fill" style="width:68%"></div></div><span class="skill-pct">68%</span></div>
+          <div class="skill-match"><span class="skill-name">TensorFlow</span><div class="skill-bar"><div class="skill-fill" style="width:40%"></div></div><span class="skill-pct">40%</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Process</span>
+        <h2 class="section-title">How the screening engine works</h2>
+        <p class="section-subtitle">Four transparent steps from raw resumes to a ranked shortlist.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg></div><h3 class="step-title">Upload Resumes</h3><p class="step-desc">Drag and drop PDF or DOCX files. Text is extracted from each document.</p></div>
+        <div class="step"><div class="step-num">2</div><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></div><h3 class="step-title">Enter Job Description</h3><p class="step-desc">Paste the role, responsibilities, qualifications, and required skills.</p></div>
+        <div class="step"><div class="step-num">3</div><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg></div><h3 class="step-title">NLP Analysis</h3><p class="step-desc">TF-IDF, cosine similarity, and skill extraction compute match scores.</p></div>
+        <div class="step"><div class="step-num">4</div><div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/></svg></div><h3 class="step-title">Ranked Shortlist</h3><p class="step-desc">Candidates are ranked with matched skills, gaps, and full explanations.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="section section-alt">
+    <div class="container">
+      <div class="contact-grid">
+        <div>
+          <span class="section-tag">Contact</span>
+          <h2 style="font-size:2.15rem;font-weight:800;margin-bottom:1rem">Questions or feedback?</h2>
+          <p style="color:var(--ink-light);font-size:1rem;margin-bottom:1.5rem">Reach out to the project team for support, demo requests, or integration questions.</p>
+          <p style="font-size:.9rem;color:var(--ink-light);line-height:1.75"><strong style="color:var(--ink)">Resume Screening</strong> is an internship project demonstrating a real, working NLP pipeline for candidate evaluation. Scores are transparent and reproducible — never hardcoded or random.</p>
+        </div>
+        <div class="contact-card">
+          <div class="contact-row"><div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div><div><div class="contact-label">Email</div><div class="contact-value">support@resumescreening.dev</div></div></div>
+          <div class="contact-row"><div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div><div class="contact-label">Location</div><div class="contact-value">Internship Demo · Remote</div></div></div>
+          <div class="contact-row"><div class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><div class="contact-label">Hours</div><div class="contact-value">Mon–Fri · 9:00–18:00</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <div class="logo-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            <span class="logo-text">RESUME SCREENING<span>NLP Candidate Matching</span></span>
+          </div>
+          <p class="footer-desc"><strong>Automated Resume Screening Using Natural Language Processing.</strong><br><br>Upload resumes, compare against a job description, and rank candidates with transparent NLP scoring.</p>
+        </div>
+        <div class="footer-col"><h4>Product</h4><ul><li><a onclick="scrollToSection('home')">Home</a></li><li><a onclick="scrollToSection('about')">About</a></li><li><a onclick="scrollToSection('how-it-works')">How It Works</a></li><li><a onclick="scrollToSection('contact')">Contact</a></li></ul></div>
+        <div class="footer-col"><h4>Screening</h4><ul><li><a onclick="heroAction()">Start Screening</a></li><li><a onclick="showPage('login')">Login</a></li><li><a onclick="showPage('register')">Create Account</a></li></ul></div>
+        <div class="footer-col"><h4>Legal</h4><ul><li><a>Privacy</a></li><li><a>Terms</a></li><li><a>Security</a></li></ul></div>
+      </div>
+      <div class="footer-bottom"><span>© 2025 Resume Screening. All rights reserved.</span><span>Powered by NLP · TF-IDF · Cosine Similarity</span></div>
+    </div>
+  </footer>
+</div>
+
+<!-- ============================================================
+     PAGE: LOGIN
+     ============================================================ -->
+<div class="page" id="page-login">
+  <div class="auth-wrap">
+    <aside class="auth-left">
+      <div></div>
+      <div class="auth-hero">
+        <h1>Screen resumes with real NLP — not guesswork.</h1>
+        <p>Upload resumes, paste a job description, and get transparent candidate rankings powered by TF-IDF, cosine similarity, and skill extraction.</p>
+        <div class="auth-features">
+          <div class="auth-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Automated PDF & DOCX text extraction</div>
+          <div class="auth-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Explainable match scores with skill breakdown</div>
+          <div class="auth-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>CSV export & candidate detail reports</div>
+        </div>
+      </div>
+      <div class="auth-foot">© 2025 Resume Screening · Internship Project</div>
+    </aside>
+    <main class="auth-right">
+      <button class="back-btn auth-back" onclick="showPage('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+        Back to Home
+      </button>
+      <div class="auth-card">
+        <h2>Welcome back</h2>
+        <p class="auth-sub">Log in to access your screening dashboard.</p>
+        <div class="alert alert-error" id="loginErr"></div>
+        <div class="alert alert-success" id="loginOk"></div>
+        <form id="loginForm" novalidate>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-input" id="loginEmail" placeholder="you@example.com" autocomplete="email" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="input-wrap">
+              <input type="password" class="form-input has-icon" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required>
+              <button type="button" class="pw-toggle" data-target="loginPassword"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+          </div>
+          <button type="submit" class="btn-auth" id="loginBtn">Log In</button>
+        </form>
+        <p class="auth-link">Don't have an account? <a onclick="showPage('register')">Create Account</a></p>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: REGISTER
+     ============================================================ -->
+<div class="page" id="page-register">
+  <div class="auth-wrap">
+    <aside class="auth-left">
+      <div></div>
+      <div class="auth-hero">
+        <h1>Start screening candidates in minutes.</h1>
+        <p>Create a free account to upload resumes, run NLP analysis, and export ranked candidate reports.</p>
+        <div class="auth-features">
+          <div class="auth-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Unlimited screening sessions</div>
+          <div class="auth-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>Transparent, explainable scores</div>
+          <div class="auth-feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>CSV export & detail reports</div>
+        </div>
+      </div>
+      <div class="auth-foot">© 2025 Resume Screening · Internship Project</div>
+    </aside>
+    <main class="auth-right">
+      <button class="back-btn auth-back" onclick="showPage('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+        Back to Home
+      </button>
+      <div class="auth-card">
+        <h2>Create your account</h2>
+        <p class="auth-sub">Free to start. No credit card required.</p>
+        <div class="alert alert-error" id="regErr"></div>
+        <div class="alert alert-success" id="regOk"></div>
+        <form id="registerForm" novalidate>
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-input" id="regName" placeholder="Jane Doe" autocomplete="name" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-input" id="regEmail" placeholder="you@example.com" autocomplete="email" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="input-wrap">
+              <input type="password" class="form-input has-icon" id="regPassword" placeholder="At least 6 characters" autocomplete="new-password" required>
+              <button type="button" class="pw-toggle" data-target="regPassword"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm Password</label>
+            <div class="input-wrap">
+              <input type="password" class="form-input has-icon" id="regConfirm" placeholder="Re-enter password" autocomplete="new-password" required>
+              <button type="button" class="pw-toggle" data-target="regConfirm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+          </div>
+          <button type="submit" class="btn-auth" id="regBtn">Create Account</button>
+        </form>
+        <p class="auth-link">Already have an account? <a onclick="showPage('login')">Back to Login</a></p>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ============================================================
+     PAGE: SCREENING DASHBOARD
+     ============================================================ -->
+<div class="page" id="page-screening">
+  <div class="screening-topbar">
+    <div class="screening-topbar-inner">
+      <div style="display:flex;align-items:center;gap:1rem">
+        <button class="back-btn" onclick="showPage('home')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+          Back to Home
+        </button>
+        <div class="breadcrumb">
+          <a onclick="showPage('home')">Home</a>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          <span>Screening Dashboard</span>
+        </div>
+      </div>
+      <div class="screening-actions">
+        <button class="btn btn-secondary btn-sm" id="newSessionBtnTop">New Screening</button>
+        <button class="btn btn-primary btn-sm" id="exportBtnTop">Export CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-body">
+    <div class="container">
+      <div class="page-head">
+        <h1>Resume Screening Dashboard</h1>
+        <p>Upload candidate resumes, enter a job description, and run NLP analysis to rank candidates.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><div class="card-num">A</div><div class="card-title">Upload Resumes</div></div>
+          <div class="dropzone" id="dropzone">
+            <div class="dropzone-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg></div>
+            <div class="dropzone-text">Drag & drop resumes here</div>
+            <div class="dropzone-sub">PDF or DOCX · max 10MB each · multiple files supported</div>
+            <label class="browse-btn" for="fileInput">Browse Files</label>
+            <input type="file" id="fileInput" accept=".pdf,.docx" multiple style="display:none">
+          </div>
+          <div class="file-list" id="fileList"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-num">B</div><div class="card-title">Job Description</div></div>
+          <div class="form-group"><label class="form-label">Job Title <span class="opt">(optional)</span></label><input type="text" id="jobTitle" class="form-input" placeholder="e.g. Data Analyst"></div>
+          <div class="form-group"><label class="form-label">Required Skills <span class="opt">(comma-separated, optional)</span></label><input type="text" id="requiredSkills" class="form-input" placeholder="e.g. Python, SQL, Pandas, Machine Learning"></div>
+          <div class="form-group"><label class="form-label">Full Job Description <span style="color:var(--danger)">*</span></label><textarea id="jobDesc" class="form-textarea" placeholder="Paste the complete job description…"></textarea><div class="form-hint">At least 20 characters.</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-num">C</div><div class="card-title">Analyze Resumes</div></div>
+        <div class="analyze-bar">
+          <div class="status-msg" id="statusMsg">Upload at least one resume and enter a job description to begin.</div>
+          <button class="btn-analyze" id="analyzeBtn" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>Analyze Resumes</button>
+        </div>
+      </div>
+      <div class="loader" id="loader"><div class="spinner"></div><div class="loader-text" id="loaderText">Extracting text and running NLP analysis…</div></div>
+
+      <!-- ============ RESULTS ============ -->
+      <div class="results" id="results">
+        <div class="results-head">
+          <div><div class="results-title" id="resultsTitle">Screening Results</div><div class="results-sub" id="resultsSub">Candidates ranked by matching score (highest first).</div></div>
+          <div class="results-actions"><button class="btn btn-secondary btn-sm" id="newSessionBtn">New Screening</button><button class="btn btn-primary btn-sm" id="exportBtn">Export CSV</button></div>
+        </div>
+
+        <!-- NEW: Top-match banner -->
+        <div class="top-match-banner" id="topMatchBanner">
+          <div class="crown">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 18h20l-2-9-4 4-4-7-4 7-4-4-2 9z"/>
+              <path d="M2 22h20"/>
+            </svg>
+          </div>
+          <div class="tm-text">
+            <div class="tm-label">Top Match · Rank #1</div>
+            <div class="tm-name" id="topMatchName">—</div>
+          </div>
+          <div class="tm-score" id="topMatchScore">—</div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Candidate</th>
+                <th>Score</th>
+                <th>Matched Skills</th>
+                <th>Missing Skills</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+        <p class="disclaimer">Scores are screening recommendations based on NLP similarity, not guaranteed hiring decisions. A human recruiter should review shortlisted candidates.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODAL
+     ============================================================ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div><div class="modal-title" id="modalTitle">Candidate Details</div><div class="modal-sub" id="modalSub">—</div></div>
+      <button class="modal-close" id="modalClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   PDF.JS WORKER
+   ============================================================ */
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+/* ============================================================
+   APP STATE
+   ============================================================ */
+const STATE = { user: null, files: [], candidates: [], sessionId: null };
+
+/* ============================================================
+   PAGE NAVIGATION
+   ============================================================ */
+function showPage(name) {
+  if (name === 'screening' && !STATE.user) { showPage('login'); return; }
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('page-' + name);
+  if (target) target.classList.add('active');
+  updateNavbar();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function scrollToSection(id) {
+  showPage('home');
+  setTimeout(() => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 50);
+}
+
+function heroAction() {
+  if (STATE.user) showPage('screening');
+  else showPage('login');
+}
+
+/* ============================================================
+   NAVBAR AUTH STATE
+   ============================================================ */
+function updateNavbar() {
+  const chip = document.getElementById('navUserChip');
+  const logout = document.getElementById('navLogoutBtn');
+  const login = document.getElementById('navLoginBtn');
+  const getStarted = document.getElementById('navGetStartedBtn');
+  const start = document.getElementById('navStartBtn');
+
+  const onAuthPage = document.getElementById('page-login').classList.contains('active')
+                  || document.getElementById('page-register').classList.contains('active');
+
+  if (STATE.user) {
+    chip.classList.remove('hidden');
+    logout.classList.remove('hidden');
+    login.classList.add('hidden');
+    getStarted.classList.add('hidden');
+    start.classList.remove('hidden');
+    document.getElementById('navUserName').textContent = STATE.user.full_name.split(' ')[0];
+    document.getElementById('navUserInitial').textContent = STATE.user.full_name.charAt(0).toUpperCase();
+  } else {
+    chip.classList.add('hidden');
+    logout.classList.add('hidden');
+    start.classList.add('hidden');
+    if (onAuthPage) { login.classList.add('hidden'); getStarted.classList.add('hidden'); }
+    else { login.classList.remove('hidden'); getStarted.classList.remove('hidden'); }
+  }
+}
+
+/* ============================================================
+   AUTH
+   ============================================================ */
+async function sha256(str) {
+  const buf = new TextEncoder().encode(str);
+  const hash = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function getUsers() { try { return JSON.parse(localStorage.getItem('rs_users') || '{}'); } catch { return {}; } }
+function saveUsers(u) { localStorage.setItem('rs_users', JSON.stringify(u)); }
+function saveSession(user) { STATE.user = user; localStorage.setItem('rs_session', JSON.stringify(user)); updateNavbar(); }
+function clearSession() { STATE.user = null; localStorage.removeItem('rs_session'); updateNavbar(); }
+
+async function handleRegister(e) {
+  e.preventDefault();
+  const errBox = document.getElementById('regErr');
+  const okBox = document.getElementById('regOk');
+  errBox.classList.remove('show'); okBox.classList.remove('show');
+
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const pw = document.getElementById('regPassword').value;
+  const confirm = document.getElementById('regConfirm').value;
+  const btn = document.getElementById('regBtn');
+  const err = (m) => { errBox.textContent = m; errBox.classList.add('show'); };
+
+  if (name.length < 2) return err('Please enter your full name.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('Please enter a valid email address.');
+  if (pw.length < 6) return err('Password must be at least 6 characters.');
+  if (pw !== confirm) return err('Passwords do not match.');
+
+  btn.disabled = true; btn.textContent = 'Creating account…';
+  const users = getUsers();
+  if (users[email]) { btn.disabled = false; btn.textContent = 'Create Account'; return err('An account with this email already exists.'); }
+
+  const hashed = await sha256(email + '::' + pw);
+  users[email] = { full_name: name, email, hashed_password: hashed, created_at: new Date().toISOString() };
+  saveUsers(users);
+
+  okBox.textContent = 'Account created. Redirecting…'; okBox.classList.add('show');
+  setTimeout(() => {
+    saveSession({ full_name: name, email });
+    showPage('home');
+    btn.disabled = false; btn.textContent = 'Create Account';
+    document.getElementById('registerForm').reset();
+    okBox.classList.remove('show');
+  }, 600);
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const errBox = document.getElementById('loginErr');
+  const okBox = document.getElementById('loginOk');
+  errBox.classList.remove('show'); okBox.classList.remove('show');
+
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pw = document.getElementById('loginPassword').value;
+  const btn = document.getElementById('loginBtn');
+  const err = (m) => { errBox.textContent = m; errBox.classList.add('show'); };
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('Please enter a valid email address.');
+  if (pw.length < 6) return err('Password must be at least 6 characters.');
+
+  btn.disabled = true; btn.textContent = 'Logging in…';
+  const users = getUsers();
+  const user = users[email];
+  if (!user) { btn.disabled = false; btn.textContent = 'Log In'; return err('No account found with this email.'); }
+
+  const hashed = await sha256(email + '::' + pw);
+  if (hashed !== user.hashed_password) { btn.disabled = false; btn.textContent = 'Log In'; return err('Incorrect password.'); }
+
+  okBox.textContent = 'Login successful. Redirecting…'; okBox.classList.add('show');
+  setTimeout(() => {
+    saveSession({ full_name: user.full_name, email: user.email });
+    showPage('home');
+    btn.disabled = false; btn.textContent = 'Log In';
+    document.getElementById('loginForm').reset();
+    okBox.classList.remove('show');
+  }, 500);
+}
+
+/* ============================================================
+   PASSWORD TOGGLES
+   ============================================================ */
+document.querySelectorAll('.pw-toggle').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const input = document.getElementById(btn.dataset.target);
+    input.type = input.type === 'password' ? 'text' : 'password';
+    btn.style.opacity = input.type === 'text' ? '.5' : '1';
+  });
+});
+
+/* ============================================================
+   RESUME PARSING
+   ============================================================ */
+async function extractPdfText(file) {
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  let text = '';
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    text += content.items.map(item => item.str).join(' ') + '\n';
+  }
+  return text;
+}
+async function extractDocxText(file) {
+  const buf = await file.arrayBuffer();
+  const result = await mammoth.extractRawText({ arrayBuffer: buf });
+  return result.value || '';
+}
+async function extractText(file) {
+  const name = file.name.toLowerCase();
+  if (name.endsWith('.pdf')) return await extractPdfText(file);
+  if (name.endsWith('.docx')) return await extractDocxText(file);
+  throw new Error('Only PDF and DOCX files are supported');
+}
+
+/* ============================================================
+   INFO EXTRACTION
+   ============================================================ */
+const EMAIL_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+const PHONE_RE = /(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?){1,2}\d{3,4}[\s.-]?\d{3,4}/;
+const NAME_STOP = new Set(['resume','curriculum','vitae','cv','profile','personal','information','contact','details','my']);
+
+function extractEmail(text) { const m = text.match(EMAIL_RE); return m ? m[0] : null; }
+function extractPhone(text) {
+  const matches = text.match(new RegExp(PHONE_RE, 'g')) || [];
+  for (const m of matches) {
+    const digits = m.replace(/\D/g, '');
+    if (digits.length >= 8 && digits.length <= 15) return m.trim();
+  }
+  return null;
+}
+function extractName(text, filename) {
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  for (const line of lines.slice(0, 8)) {
+    if (EMAIL_RE.test(line) || PHONE_RE.test(line)) continue;
+    const words = line.split(/\s+/);
+    if (words.length < 2 || words.length > 5) continue;
+    if (/\d/.test(line)) continue;
+    if (words.some(w => NAME_STOP.has(w.toLowerCase().replace(/[.,:]/g, '')))) continue;
+    const alpha = words.filter(w => /^[A-Za-z.'-]+$/.test(w));
+    if (alpha.length < 2) continue;
+    if (alpha.every(w => /^[A-Z]/.test(w) || w === w.toUpperCase())) {
+      return alpha.map(w => w.replace(/[.,:]/g, '')).join(' ');
+    }
+  }
+  if (filename) {
+    const base = filename.replace(/\.[^.]+$/, '').replace(/[_\-\d]+/g, ' ').trim();
+    if (base) return base.replace(/\b\w/g, c => c.toUpperCase());
+  }
+  return 'Unknown Candidate';
+}
+
+/* ============================================================
+   NLP ENGINE
+   ============================================================ */
+const SKILL_ALIASES = {
+  "python":["python"],"java":["java"],"javascript":["javascript","js"],
+  "typescript":["typescript","ts"],"c++":["c++","cpp"],"c#":["c#","csharp",".net"],
+  "go":["golang","go lang"],"rust":["rust"],"php":["php"],"ruby":["ruby"],
+  "scala":["scala"],"kotlin":["kotlin"],"swift":["swift"],
+  "html":["html","html5"],"css":["css","css3"],
+  "react":["react","react.js","reactjs"],"angular":["angular","angularjs"],
+  "vue":["vue","vue.js","vuejs"],"node.js":["node","node.js","nodejs"],
+  "express":["express","expressjs","express.js"],"django":["django"],
+  "flask":["flask"],"fastapi":["fastapi"],
+  "spring":["spring","spring boot","springboot"],
+  "tailwind":["tailwind","tailwindcss","tailwind css"],"bootstrap":["bootstrap"],
+  "sql":["sql"],"mysql":["mysql"],"postgresql":["postgres","postgresql"],
+  "mongodb":["mongo","mongodb"],"sqlite":["sqlite"],"redis":["redis"],
+  "oracle":["oracle db","oracle"],
+  "machine learning":["machine learning","ml"],
+  "deep learning":["deep learning","dl"],
+  "nlp":["nlp","natural language processing"],
+  "computer vision":["computer vision","cv"],
+  "data analysis":["data analysis","data analytics"],
+  "data science":["data science","data scientist"],
+  "pandas":["pandas"],"numpy":["numpy"],
+  "scikit-learn":["scikit-learn","sklearn","scikit learn"],
+  "tensorflow":["tensorflow","tf"],"pytorch":["pytorch","torch"],
+  "keras":["keras"],"opencv":["opencv"],
+  "aws":["aws","amazon web services"],"azure":["azure","microsoft azure"],
+  "gcp":["gcp","google cloud","google cloud platform"],
+  "docker":["docker","containerization"],"kubernetes":["kubernetes","k8s"],
+  "terraform":["terraform"],"jenkins":["jenkins"],
+  "ci/cd":["ci/cd","cicd","continuous integration","continuous deployment"],
+  "linux":["linux","unix"],"git":["git","github","gitlab"],
+  "rest api":["rest","rest api","restful","api"],"graphql":["graphql"],
+  "microservices":["microservices","microservice"],
+  "agile":["agile","scrum","kanban"],"jira":["jira"],"devops":["devops"],
+  "excel":["excel","ms excel","microsoft excel"],
+  "power bi":["power bi","powerbi"],"tableau":["tableau"],
+  "communication":["communication","communicate"],
+  "leadership":["leadership","lead","leading"],
+  "teamwork":["teamwork","team work"],
+  "problem solving":["problem solving","problem-solving"],
+  "project management":["project management"],
+};
+
+const STOPWORDS = new Set(("a an and or but if then else when while of in on at by for with to from as is are was were " +
+  "be been being this that these those it its he she they we you i me my our your their his her them us have has had " +
+  "do does did not no nor so than too very can will just don should now about into over under again further once here " +
+  "there all any both each few more most other some such only own same s t don didn won isn aren wasn weren haven hasn " +
+  "hadn wasn doesn").split(/\s+/));
+
+function preprocess(text) {
+  return text.toLowerCase().replace(/[^\w\s+#./]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function tokenize(text) {
+  return preprocess(text).split(/\s+/).filter(w => w && !STOPWORDS.has(w) && w.length > 1);
+}
+function findSkills(text) {
+  const norm = preprocess(text);
+  const found = new Set();
+  for (const [canon, aliases] of Object.entries(SKILL_ALIASES)) {
+    for (const alias of aliases) {
+      const pattern = new RegExp('(?<![a-z0-9])' + alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-z0-9])');
+      if (pattern.test(norm)) { found.add(canon); break; }
+    }
+  }
+  return found;
+}
+function buildTfIdf(docs) {
+  const tokenized = docs.map(d => tokenize(d));
+  const vocab = new Set();
+  tokenized.forEach(toks => toks.forEach(t => vocab.add(t)));
+  const df = {};
+  tokenized.forEach(toks => { const seen = new Set(toks); seen.forEach(t => df[t] = (df[t] || 0) + 1); });
+  const N = docs.length;
+  const idf = {};
+  for (const t of vocab) idf[t] = Math.log((N + 1) / ((df[t] || 0) + 1)) + 1;
+  return tokenized.map(toks => {
+    const tf = {};
+    toks.forEach(t => tf[t] = (tf[t] || 0) + 1);
+    const vec = {};
+    for (const t in tf) vec[t] = (tf[t] / toks.length) * idf[t];
+    return vec;
+  });
+}
+function cosineSim(v1, v2) {
+  let dot = 0, n1 = 0, n2 = 0;
+  const keys = new Set([...Object.keys(v1), ...Object.keys(v2)]);
+  for (const k of keys) {
+    const a = v1[k] || 0, b = v2[k] || 0;
+    dot += a * b; n1 += a * a; n2 += b * b;
+  }
+  if (n1 === 0 || n2 === 0) return 0;
+  return Math.max(0, Math.min(1, dot / (Math.sqrt(n1) * Math.sqrt(n2))));
+}
+function keywordOverlap(resumeTokens, jdTokens) {
+  if (!jdTokens.length) return 0;
+  const jdSet = new Set(jdTokens);
+  const rsSet = new Set(resumeTokens);
+  let hit = 0;
+  jdSet.forEach(t => { if (rsSet.has(t)) hit++; });
+  return hit / jdSet.size;
+}
+function scoreResume(resumeText, jdText, requiredSkills) {
+  const reqSkills = (requiredSkills || []).map(s => s.trim().toLowerCase()).filter(Boolean);
+  const jdSkills = findSkills(jdText);
+  reqSkills.forEach(rs => jdSkills.add(rs));
+  const resumeSkills = findSkills(resumeText);
+  const matched = [...jdSkills].filter(s => resumeSkills.has(s)).sort();
+  const missing = [...jdSkills].filter(s => !resumeSkills.has(s)).sort();
+  const skillScore = jdSkills.size ? matched.length / jdSkills.size : 0;
+  const [v1, v2] = buildTfIdf([resumeText, jdText]);
+  const textSim = cosineSim(v1, v2);
+  const rt = tokenize(resumeText);
+  const jt = tokenize(jdText);
+  const kwScore = keywordOverlap(rt, jt);
+  const combined = 0.50 * textSim + 0.35 * skillScore + 0.15 * kwScore;
+  const matchingScore = Math.round(combined * 10000) / 100;
+  const status = matchingScore >= 65 ? 'Strong Match' : matchingScore >= 40 ? 'Moderate Match' : 'Low Match';
+  const jdSet = new Set(jt), rsSet = new Set(rt);
+  const matchedKeywords = [...jdSet].filter(t => rsSet.has(t)).slice(0, 25);
+  return {
+    matching_score: matchingScore,
+    text_similarity: Math.round(textSim * 10000) / 10000,
+    skill_score: Math.round(skillScore * 10000) / 10000,
+    keyword_score: Math.round(kwScore * 10000) / 10000,
+    matched_skills: matched, missing_skills: missing,
+    matched_keywords: matchedKeywords, screening_status: status,
+  };
+}
+
+/* ============================================================
+   FILE UPLOAD
+   ============================================================ */
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const fileList = document.getElementById('fileList');
+const statusMsg = document.getElementById('statusMsg');
+const analyzeBtn = document.getElementById('analyzeBtn');
+
+dropzone.addEventListener('click', e => { if (e.target.tagName !== 'LABEL') fileInput.click(); });
+['dragenter','dragover'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add('dragover'); }));
+['dragleave','drop'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.remove('dragover'); }));
+dropzone.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+fileInput.addEventListener('change', e => { addFiles(e.target.files); fileInput.value = ''; });
+
+function addFiles(list) {
+  for (const f of list) {
+    if (!/\.(pdf|docx)$/i.test(f.name)) { setStatus('Unsupported: ' + f.name + ' (PDF/DOCX only)', 'error'); continue; }
+    if (f.size > 10 * 1024 * 1024) { setStatus('Too large: ' + f.name + ' (max 10MB)', 'error'); continue; }
+    if (STATE.files.some(x => x.name === f.name && x.size === f.size)) continue;
+    STATE.files.push(f);
+  }
+  renderFiles(); updateAnalyzeState();
+}
+function fmtSize(b) { return b < 1024 ? b + ' B' : b < 1048576 ? (b/1024).toFixed(1) + ' KB' : (b/1048576).toFixed(1) + ' MB'; }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function renderFiles() {
+  fileList.innerHTML = STATE.files.map((f, i) =>
+    `<div class="file-item">
+      <div class="file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+      <div class="file-info"><div class="file-name">${esc(f.name)}</div><div class="file-size">${fmtSize(f.size)}</div></div>
+      <button class="file-remove" data-i="${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg></button>
+    </div>`
+  ).join('');
+  fileList.querySelectorAll('.file-remove').forEach(btn => {
+    btn.addEventListener('click', () => { STATE.files.splice(+btn.dataset.i, 1); renderFiles(); updateAnalyzeState(); });
+  });
+}
+function setStatus(m, t = '') { statusMsg.textContent = m; statusMsg.className = 'status-msg' + (t ? ' ' + t : ''); }
+function updateAnalyzeState() {
+  const jd = document.getElementById('jobDesc').value.trim();
+  analyzeBtn.disabled = !(STATE.files.length > 0 && jd.length >= 20);
+  if (STATE.files.length === 0) setStatus('Upload at least one resume to begin.');
+  else if (jd.length < 20) setStatus('Enter a job description (at least 20 characters).');
+  else setStatus(STATE.files.length + ' resume(s) ready · click Analyze Resumes.');
+}
+document.getElementById('jobDesc').addEventListener('input', updateAnalyzeState);
+
+/* ============================================================
+   ANALYZE — with explicit ranking
+   ============================================================ */
+analyzeBtn.addEventListener('click', async () => {
+  const jd = document.getElementById('jobDesc').value.trim();
+  if (STATE.files.length === 0 || jd.length < 20) return;
+  analyzeBtn.disabled = true;
+  setStatus('Uploading and analyzing…');
+  document.getElementById('loader').classList.add('show');
+  document.getElementById('results').classList.remove('show');
+  const jobTitle = document.getElementById('jobTitle').value.trim();
+  const requiredSkillsRaw = document.getElementById('requiredSkills').value;
+  const reqSkills = requiredSkillsRaw.split(',').map(s => s.trim()).filter(Boolean);
+
+  try {
+    const results = [];
+    for (const file of STATE.files) {
+      document.getElementById('loaderText').textContent = `Extracting text from ${file.name}…`;
+      let text;
+      try { text = await extractText(file); }
+      catch (e) { throw new Error(`${file.name}: ${e.message}`); }
+      if (!text.trim()) throw new Error(`${file.name}: no readable text found`);
+      document.getElementById('loaderText').textContent = `Running NLP analysis on ${file.name}…`;
+      const analysis = scoreResume(text, jd, reqSkills);
+      results.push({
+        candidate_name: extractName(text, file.name),
+        filename: file.name,
+        email: extractEmail(text),
+        phone: extractPhone(text),
+        extracted_text: text.slice(0, 5000),
+        ...analysis,
+      });
+    }
+
+    /* ---- SORT: score DESC, name ASC for stable ties ---- */
+    results.sort((a, b) => {
+      if (b.matching_score !== a.matching_score) return b.matching_score - a.matching_score;
+      return a.candidate_name.localeCompare(b.candidate_name);
+    });
+
+    /* ---- ASSIGN RANKS with tie handling ---- */
+    let rankCounter = 0;
+    let lastScore = null;
+    results.forEach((r, i) => {
+      if (lastScore === null || r.matching_score !== lastScore) {
+        rankCounter = i + 1;       // new rank number
+        lastScore = r.matching_score;
+      }
+      r.rank = rankCounter;        // ties share rank
+      r.position = i + 1;          // display position (1st, 2nd...)
+    });
+
+    STATE.candidates = results;
+    STATE.sessionId = 'session_' + Date.now();
+    renderResults(jobTitle);
+    setStatus(`Analysis complete · ${results.length} candidate(s) ranked.`, 'success');
+  } catch (err) {
+    setStatus(err.message || 'Analysis failed.', 'error');
+  } finally {
+    document.getElementById('loader').classList.remove('show');
+    analyzeBtn.disabled = false;
+    updateAnalyzeState();
+  }
+});
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function ordinal(n) {
+  const s = ['th', 'st', 'nd', 'rd'];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
+/* ============================================================
+   RENDER RESULTS
+   ============================================================ */
+function renderResults(jobTitle) {
+  document.getElementById('resultsTitle').textContent =
+    jobTitle ? 'Screening Results · ' + jobTitle : 'Screening Results';
+  document.getElementById('resultsSub').textContent =
+    STATE.candidates.length + ' candidate(s) ranked by matching score (highest first).';
+
+  /* ---- Top-match banner ---- */
+  const banner = document.getElementById('topMatchBanner');
+  const top = STATE.candidates[0];
+  if (top) {
+    banner.classList.add('show');
+    document.getElementById('topMatchName').textContent =
+      top.candidate_name + (top.filename ? '  ·  ' + top.filename : '');
+    document.getElementById('topMatchScore').textContent =
+      top.matching_score.toFixed(1) + '%';
+  } else {
+    banner.classList.remove('show');
+  }
+
+  const body = document.getElementById('resultsBody');
+  if (!STATE.candidates.length) {
+    body.innerHTML = '<tr><td colspan="7" class="empty">No candidates to display.</td></tr>';
+  } else {
+    const total = STATE.candidates.length;
+    body.innerHTML = STATE.candidates.map((c) => {
+      const sc = c.matching_score >= 65 ? 'high' : c.matching_score >= 40 ? 'mid' : 'low';
+      const sk = c.matched_skills.slice(0, 5).map(s => `<span class="chip">${esc(s)}</span>`).join('');
+      const ms = c.missing_skills.slice(0, 5).map(s => `<span class="chip miss">${esc(s)}</span>`).join('');
+
+      /* Rank badge: gold/silver/bronze for top 3 positions */
+      const rankClass = c.position === 1 ? 'rank-1'
+                      : c.position === 2 ? 'rank-2'
+                      : c.position === 3 ? 'rank-3' : '';
+
+      /* Tie indicator: prefix '=' if this candidate ties with the previous one */
+      const isTie = c.position > 1 &&
+        c.rank === STATE.candidates[c.position - 2].rank;
+      const rankText = isTie ? '=' + c.rank : String(c.rank);
+
+      return `<tr>
+        <td class="rank-cell">
+          <span class="rank-badge ${rankClass}">${rankText}</span>
+          <span class="rank-ord">${ordinal(c.position)} of ${total}</span>
+        </td>
+        <td>
+          <div class="cand-name">${esc(c.candidate_name)}</div>
+          <div class="cand-file">${esc(c.filename)}</div>
+        </td>
+        <td><span class="score-pill ${sc}">${c.matching_score.toFixed(1)}%</span></td>
+        <td><div class="chips">${sk || '<span style="color:var(--ink-lighter)">—</span>'}</div></td>
+        <td><div class="chips">${ms || '<span style="color:var(--ink-lighter)">—</span>'}</div></td>
+        <td>${esc(c.screening_status)}</td>
+        <td><button class="btn-view" data-idx="${c.position - 1}">View Details</button></td>
+      </tr>`;
+    }).join('');
+
+    body.querySelectorAll('.btn-view').forEach(btn => {
+      btn.addEventListener('click', () => openDetails(STATE.candidates[+btn.dataset.idx]));
+    });
+  }
+
+  document.getElementById('results').classList.add('show');
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+const modalOverlay = document.getElementById('modalOverlay');
+document.getElementById('modalClose').addEventListener('click', () => modalOverlay.classList.remove('show'));
+modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) modalOverlay.classList.remove('show'); });
+
+function openDetails(c) {
+  const s = c.matching_score;
+  const sc = s >= 65 ? 'high' : s >= 40 ? 'mid' : 'low';
+  const matched = c.matched_skills.map(x => `<span class="chip">${esc(x)}</span>`).join('') || '<span style="color:var(--ink-lighter)">None</span>';
+  const missing = c.missing_skills.map(x => `<span class="chip miss">${esc(x)}</span>`).join('') || '<span style="color:var(--ink-lighter)">None</span>';
+  const kw = c.matched_keywords.slice(0, 20).map(x => `<span class="chip">${esc(x)}</span>`).join('') || '—';
+  const total = STATE.candidates.length;
+
+  /* Explicit rank in header */
+  document.getElementById('modalTitle').textContent =
+    c.candidate_name + '  ·  Rank #' + c.rank + (c.position === 1 ? ' 🥇' : '');
+  document.getElementById('modalSub').textContent =
+    ordinal(c.position) + ' of ' + total + ' · ' + c.filename;
+
+  document.getElementById('modalBody').innerHTML = `
+    <div class="detail-grid">
+      <div class="detail-item"><div class="detail-label">Rank</div><div class="detail-value">#${c.rank} — ${ordinal(c.position)} of ${total}</div></div>
+      <div class="detail-item"><div class="detail-label">Score</div><div class="detail-value"><span class="score-pill ${sc}">${s.toFixed(2)}%</span></div></div>
+      <div class="detail-item"><div class="detail-label">Status</div><div class="detail-value">${esc(c.screening_status)}</div></div>
+      <div class="detail-item"><div class="detail-label">Email</div><div class="detail-value">${esc(c.email || '—')}</div></div>
+      <div class="detail-item"><div class="detail-label">Phone</div><div class="detail-value">${esc(c.phone || '—')}</div></div>
+      <div class="detail-item"><div class="detail-label">File</div><div class="detail-value">${esc(c.filename)}</div></div>
+    </div>
+    <div class="section-label">Score Breakdown</div>
+    <div class="explain-box">
+      <strong>Text similarity:</strong> ${(c.text_similarity * 100).toFixed(1)}% (50% weight)<br>
+      <strong>Skill coverage:</strong> ${(c.skill_score * 100).toFixed(1)}% (35% weight)<br>
+      <strong>Keyword overlap:</strong> ${(c.keyword_score * 100).toFixed(1)}% (15% weight)<br>
+      <strong>Final:</strong> ${s.toFixed(2)}% — computed from TF-IDF cosine similarity, extracted skills, and keyword overlap against the job description.
+    </div>
+    <div class="section-label">Matched Skills</div><div class="chips">${matched}</div>
+    <div class="section-label">Missing Required Skills</div><div class="chips">${missing}</div>
+    <div class="section-label">Matched Keywords</div><div class="chips">${kw}</div>
+    <div class="section-label">Extracted Resume Text (preview)</div>
+    <div class="extract-box">${esc((c.extracted_text || '').slice(0, 2000) || '—')}</div>
+  `;
+  modalOverlay.classList.add('show');
+}
+
+/* ============================================================
+   EXPORT CSV — includes explicit rank + position
+   ============================================================ */
+function doExport() {
+  if (!STATE.candidates.length) return;
+  const total = STATE.candidates.length;
+  const rows = [[
+    'Rank', 'Position (of total)', 'Candidate Name', 'Filename', 'Email', 'Phone',
+    'Matching Score (%)', 'Status', 'Matched Skills', 'Missing Skills'
+  ]];
+  STATE.candidates.forEach(c => {
+    rows.push([
+      c.rank,
+      ordinal(c.position) + ' of ' + total,
+      c.candidate_name, c.filename, c.email || '', c.phone || '',
+      c.matching_score.toFixed(2), c.screening_status,
+      c.matched_skills.join('; '), c.missing_skills.join('; ')
+    ]);
+  });
+  const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'screening_results.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function newSession() {
+  STATE.files = []; STATE.candidates = []; STATE.sessionId = null;
+  document.getElementById('jobTitle').value = '';
+  document.getElementById('jobDesc').value = '';
+  document.getElementById('requiredSkills').value = '';
+  renderFiles(); updateAnalyzeState();
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('topMatchBanner').classList.remove('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('exportBtn').addEventListener('click', doExport);
+document.getElementById('exportBtnTop').addEventListener('click', doExport);
+document.getElementById('newSessionBtn').addEventListener('click', newSession);
+document.getElementById('newSessionBtnTop').addEventListener('click', newSession);
+
+/* ============================================================
+   INIT
+   ============================================================ */
+document.getElementById('loginForm').addEventListener('submit', handleLogin);
+document.getElementById('registerForm').addEventListener('submit', handleRegister);
+document.getElementById('navLogoutBtn').addEventListener('click', () => { clearSession(); showPage('home'); });
+document.getElementById('heroCta1').addEventListener('click', heroAction);
+
+try {
+  const saved = JSON.parse(localStorage.getItem('rs_session') || 'null');
+  if (saved && saved.email) STATE.user = saved;
+} catch {}
+updateNavbar();
+
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+});
+
+(function routeInit() {
+  const h = window.location.hash.replace('#','');
+  if (h === 'login' || h === 'register' || h === 'screening') showPage(h);
+  else showPage('home');
+})();
+</script>
+</body>
+</html>
