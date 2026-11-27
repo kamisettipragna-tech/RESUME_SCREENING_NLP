@@ -1,7 +1,7 @@
 # RESUME_SCREENING_NLP
 An AI-powered Resume Screening and Ranking System that analyzes resumes against job descriptions, calculates suitability scores, identifies matched and missing skills, predicts suitable job roles, and ranks multiple candidates based on their qualifications and experience.
 # AI-Based Resume Screening and Ranking System
-
+Demo Link: https://fanciful-smakager-8b167c.netlify.app
 ## 📌 Project Overview
 The AI-Based Resume Screening and Ranking System is a smart recruitment solution that automates the process of analyzing and evaluating resumes against job descriptions. It helps recruiters identify suitable candidates by calculating resume matching scores, extracting relevant skills, and ranking candidates based on their qualifications and experience.
 
@@ -45,7 +45,7 @@ To reduce manual recruitment efforts, improve candidate selection efficiency, an
 - Automated interview shortlisting.
 
 ## 👩‍💻 Author
-**Pragna Sai Lakshmi**
+**Kamisetti Pragna Sri Sai Lakshmi**
 
 Computer Science and Engineering  
 Pragati Engineering College
